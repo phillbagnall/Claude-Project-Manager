@@ -24,7 +24,7 @@ All of these steps work in the GitHub website on mobile.
        { "id": "garden", "repo": "phillbagnall/project-tracker-data", "path": "projects/garden.md" }
    ] }
    ```
-   Each entry needs `repo`. The optional fields are `path` (default `PROJECT_STATUS.md`), `branch` (default: the repo's default branch), `id` and `name`, and `color` (one of red, orange, amber, green, teal, blue, purple, pink). You normally set `color` from a project's page on the dashboard rather than by hand. Projects with no repo of their own, such as Cowork work, live as `projects/<slug>.md` in this data repo.
+   Each entry needs `repo`. The optional fields are `path` (default `PROJECT_STATUS.md`), `branch` (default: the repo's default branch), `id` and `name`, `color` (one of red, orange, amber, green, teal, blue, purple, pink) and `pinned` (`true` keeps it at the top of the dashboard). You normally set `color` and `pinned` from the dashboard (the colour swatches and 📌 on a project's page, or 📌 on its tile) rather than by hand. Projects with no repo of their own, such as Cowork work, live as `projects/<slug>.md` in this data repo.
 3. **Create a token.** Use a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new):
    - Repository access: **All repositories** (simplest; new projects then appear with no token change) or **Only select repositories** (the data repo plus each project repo; tighter, but you must add each new repo to the token).
    - Permissions: **Contents → Read and write**. Nothing else is needed.
@@ -69,7 +69,7 @@ links: [https://github.com/phillbagnall/recipe-app]
 ## Log
 ```
 
-The tile's name is the `name:` line. Rename a project with the ✏️ next to its title on its page; this changes only that line. Checkboxes under any `##` heading are shown and can be ticked. Unknown sections still appear on the project page.
+The tile's name is the `name:` line. Rename a project with the ✏️ next to its title on its page; this changes only that line. Tap the phase or priority badge on a project's page to change it; this rewrites that line and sets `updated` to today. Checkboxes under any `##` heading are shown and can be ticked. Unknown sections still appear on the project page.
 
 `## Notes` is yours. Add one with the **Add note** box on a project's page, which appends a dated bullet there (extra lines become sub-points) and commits it, or ask a Claude session to "add a note". Claude sessions read the notes and append new ones when asked, marked `(Claude)` (`- 2026-11-09 (Claude): …`). On the dashboard each note shows who wrote it, and you can edit or delete your own notes (✏️) but not Claude's.
 

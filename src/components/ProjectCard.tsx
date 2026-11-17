@@ -3,6 +3,7 @@ import { Inline } from '../markdown';
 import type { Step } from '../status';
 import { Blocked, PhaseBadge, PriorityDot, Progress, Updated } from './Badges';
 import { StepItem } from './StepItem';
+import { PinButton } from './MetaPickers';
 
 export function displayName(p: Project) {
   return p.status?.meta.name || p.entry.name || p.entry.id;
@@ -14,12 +15,14 @@ export function ProjectCard({
   onToggle,
   collapsed = false,
   onToggleCollapsed,
+  onTogglePin,
 }: {
   project: Project;
   onOpen: () => void;
   onToggle: (step: Step, done: boolean) => void;
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
+  onTogglePin?: () => Promise<void>;
 }) {
   const { status } = project;
   if (!status) {
@@ -38,7 +41,7 @@ export function ProjectCard({
   const firstSentence = status.summary.split(/(?<=[.!?])\s/)[0] ?? '';
   return (
     <article
-      className={`card${collapsed ? ' collapsed' : ''}${project.entry.color ? ' colored' : ''}`}
+      className={`card${collapsed ? ' collapsed' : ''}${project.entry.color ? ' colored' : ''}${project.entry.pinned ? ' pinned' : ''}`}
       style={project.entry.color ? ({ '--tile': `var(--c-${project.entry.color})` } as React.CSSProperties) : undefined}
     >
       <header className="card-head">
@@ -46,6 +49,7 @@ export function ProjectCard({
           <h2>{displayName(project)}</h2>
         </button>
         <PriorityDot priority={status.meta.priority as string} />
+        {onTogglePin && <PinButton pinned={!!project.entry.pinned} onToggle={onTogglePin} label={displayName(project)} />}
         {onToggleCollapsed && (
           <button
             className="icon collapse-toggle"
@@ -64,7 +68,7 @@ export function ProjectCard({
         <Updated meta={status.meta} />
       </div>
       {!collapsed && firstSentence && <p className="summary"><Inline text={firstSentence} /></p>}
-      <Progress done={done} total={status.steps.length} />
+      {status.steps.length > 0 ? <Progress done={done} total={status.steps.length} /> : collapsed && <div className="progress-spacer" aria-hidden="true" />}
       {collapsed ? null : <>
       {open.length > 0 && (
         <ul className="steps">

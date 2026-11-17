@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEMO_FILES, DEMO_REGISTRY } from './demo';
 import type { ColorName } from './colors';
 import { GitHubError, getFile, putFile } from './github';
-import { parseRegistry, projectPath, withColor, withEntry, type RegistryEntry } from './registry';
+import { parseRegistry, projectPath, withEntry, withFields, type EntryPatch, type RegistryEntry } from './registry';
 export { projectPath, type RegistryEntry };
-import { addNote as addNoteToText, deleteNote, noteHeadLine, parseNoteHead, parseStatus, replaceNote, setName, setStep, today, type ParsedStatus, type Step } from './status';
+import { addNote as addNoteToText, deleteNote, noteHeadLine, parseNoteHead, parseStatus, replaceNote, setName, setPhasePriority, setStep, today, type ParsedStatus, type Step } from './status';
 
 
 export interface Settings {
@@ -244,19 +244,22 @@ export function useProjects(settings: Settings) {
     [editFile],
   );
 
-  /** Set (or clear) a project's tile colour in projects.json, retrying once on a conflict. */
-  const setColor = useCallback(
-    async (id: string, color: ColorName | null): Promise<void> => {
-      const before = latest.current.find((p) => p.entry.id === id)?.entry.color;
-      const apply = (c: ColorName | undefined) =>
-        setProjects((ps) => ps.map((x) => (x.entry.id === id ? { ...x, entry: { ...x.entry, color: c } } : x)));
-      apply(color ?? undefined);
+  /** Change a project's dashboard settings in projects.json (shown at once, undone on failure; retried once on a conflict). */
+  const setEntry = useCallback(
+    async (id: string, patch: EntryPatch, message: string, what: string): Promise<void> => {
+      const before = latest.current.find((p) => p.entry.id === id)?.entry;
+      if (!before) return;
+      const local: Partial<RegistryEntry> = {};
+      if (patch.color !== undefined) local.color = patch.color ?? undefined;
+      if (patch.pinned !== undefined) local.pinned = patch.pinned || undefined;
+      const apply = (e: Partial<RegistryEntry>) =>
+        setProjects((ps) => ps.map((x) => (x.entry.id === id ? { ...x, entry: { ...x.entry, ...e } } : x)));
+      apply(local);
       if (settings.demo) return;
-      const message = `dashboard: ${color ? `colour ${color}` : 'clear colour'} for ${id}`;
       try {
         const write = async () => {
           const reg = await getFile(settings.token, settings.dataRepo, settings.registryPath);
-          const next = withColor(reg.text, id, color);
+          const next = withFields(reg.text, id, patch);
           if (next !== reg.text) await putFile(settings.token, settings.dataRepo, settings.registryPath, next, reg.sha, message);
         };
         try {
@@ -267,11 +270,32 @@ export function useProjects(settings: Settings) {
         }
       } catch (e) {
         if (e instanceof GitHubError && e.isAuth) setAuthError(true);
-        apply(before);
-        throw new Error(`Couldn't save the colour: ${errMsg(e)}`);
+        apply({ color: before.color, pinned: before.pinned });
+        throw new Error(`Couldn't save the ${what}: ${errMsg(e)}`);
       }
     },
     [settings],
+  );
+
+  const setColor = useCallback(
+    (id: string, color: ColorName | null) =>
+      setEntry(id, { color }, `dashboard: ${color ? `colour ${color}` : 'clear colour'} for ${id}`, 'colour'),
+    [setEntry],
+  );
+
+  const setPinned = useCallback(
+    (id: string, pinned: boolean) => setEntry(id, { pinned }, `dashboard: ${pinned ? 'pin' : 'unpin'} ${id}`, 'pin'),
+    [setEntry],
+  );
+
+  const setPhaseOrPriority = useCallback(
+    (id: string, change: { phase?: string; priority?: string }) =>
+      editFile(
+        id,
+        (t) => setPhasePriority(t, change, today()),
+        `dashboard: ${[change.phase && `phase ${change.phase}`, change.priority && `priority ${change.priority}`].filter(Boolean).join(', ')}`,
+      ),
+    [editFile],
   );
 
   const rename = useCallback(
@@ -367,5 +391,5 @@ export function useProjects(settings: Settings) {
     [settings],
   );
 
-  return { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote: removeNote, createProject };
+  return { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote: removeNote, createProject, setPinned, setPhaseOrPriority };
 }

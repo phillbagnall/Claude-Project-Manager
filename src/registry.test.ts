@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRegistry, withColor } from './registry';
+import { parseRegistry, withColor, withFields } from './registry';
 
 const REG = '{ "projects": [\n  { "id": "a", "repo": "me/a" },\n  { "repo": "me/data", "path": "projects/b.md", "name": "B" }\n] }\n';
 
@@ -27,6 +27,14 @@ describe('registry colours', () => {
   it('removes the colour when set to none, and works for array files', () => {
     const arr = '[{"id":"a","repo":"me/a","color":"red"}]';
     expect(JSON.parse(withColor(arr, 'a', null))).toEqual([{ id: 'a', repo: 'me/a' }]);
+  });
+
+  it('pins and unpins, keeping the colour', () => {
+    const pinned = withFields(withColor(REG, 'a', 'teal'), 'a', { pinned: true });
+    expect(JSON.parse(pinned).projects[0]).toEqual({ id: 'a', repo: 'me/a', color: 'teal', pinned: true });
+    expect(parseRegistry(pinned)[0].pinned).toBe(true);
+    expect(parseRegistry(REG)[0].pinned).toBeUndefined();
+    expect(JSON.parse(withFields(pinned, 'a', { pinned: false })).projects[0]).toEqual({ id: 'a', repo: 'me/a', color: 'teal' });
   });
 
   it('throws when the entry is gone', () => {

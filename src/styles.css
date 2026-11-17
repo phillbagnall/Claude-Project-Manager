@@ -310,11 +310,44 @@ button.collapse-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .tabs button.tabs-action { margin-left: auto; padding: 0 2px; border: 0; color: var(--accent); font-weight: 500; white-space: nowrap; }
 
 /* Colour-coded tiles */
+/* The colour rings the whole tile. The outer ring is a shadow, so coloured and plain tiles stay the same size. */
 .card.colored, .panel.colored {
-  border-left: 5px solid var(--tile);
-  background: color-mix(in srgb, var(--tile) 9%, var(--surface));
-  padding-left: 13px;
+  border-color: var(--tile);
+  box-shadow: 0 0 0 1.5px var(--tile), var(--shadow);
+  background: color-mix(in srgb, var(--tile) 10%, var(--surface));
 }
+
+/* Collapsed tiles are all the same height: one-line title and meta, progress row always present. */
+.card.collapsed .card-title h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card.collapsed .card-head { align-items: center; }
+.card.collapsed .meta-row { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.card.collapsed .meta-row > * { flex: none; }
+.progress-spacer { height: 18px; }
+.card.collapsed .progress { min-height: 18px; }
+
+/* Pin */
+button.pin-btn { width: 32px; height: 32px; min-height: 0; border: 0; background: none; color: var(--muted); opacity: 0.55; }
+button.pin-btn:hover { opacity: 1; color: var(--text); }
+button.pin-btn svg { width: 17px; height: 17px; }
+button.pin-btn.pinned { opacity: 1; color: var(--accent); }
+button.pin-btn.pinned svg { fill: currentColor; }
+.card-head button.pin-btn { margin: -4px -6px -4px 0; }
+.pin-detail { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+
+/* Phase / priority pickers on the project page */
+.picker { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+.picker select {
+  appearance: none; -webkit-appearance: none; border: 0; background: none; color: inherit;
+  font: inherit; padding: 0 14px 0 0; margin: 0; cursor: pointer; text-transform: inherit;
+}
+.picker select:focus-visible { outline: none; }
+.picker:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 99px; }
+.picker option { color: var(--text); background: var(--surface); text-transform: none; }
+.picker .caret { position: absolute; right: 0; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.badge.picker { padding-right: 0.45em; }
+.badge.picker .caret { right: 0.35em; }
+.badge.picker select { padding-right: 16px; }
+.prio.picker select { font-weight: 600; text-transform: capitalize; }
 .detail-head[data-colored] { border-left: 5px solid; padding-left: 12px; }
 .color-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 2px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 8px; }

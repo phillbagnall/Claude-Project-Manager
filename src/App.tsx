@@ -48,6 +48,8 @@ function loadPrefs(): ViewPrefs {
 function sortProjects(list: Project[], sort: Sort): Project[] {
   const updated = (p: Project) => Date.parse(String(p.status?.meta.updated ?? '')) || 0;
   return [...list].sort((a, b) => {
+    const pin = Number(!!b.entry.pinned) - Number(!!a.entry.pinned);
+    if (pin) return pin;
     if (sort === 'name') return displayName(a).localeCompare(displayName(b));
     if (sort === 'updated') return updated(b) - updated(a);
     const blocked = Number(isBlocked(b.status?.meta ?? {})) - Number(isBlocked(a.status?.meta ?? {}));
@@ -62,7 +64,7 @@ export function App() {
   const [route, setRoute] = useState<Route>(parseHash);
   const [showSettings, setShowSettings] = useState(false);
   const [prefs, setPrefs] = useState<ViewPrefs>(loadPrefs);
-  const { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote, createProject } = useProjects(settings);
+  const { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote, createProject, setPinned, setPhaseOrPriority } = useProjects(settings);
   const ideas = useIdeas(settings);
   const appUpdate = useUpdateCheck();
 
@@ -219,6 +221,7 @@ export function App() {
                   onOpen={() => go(`/p/${encodeURIComponent(p.entry.id)}`)}
                   onToggle={(s, d) => toggleStep(p.entry.id, s, d)}
                   collapsed={prefs.collapsed.includes(p.entry.id)}
+                  onTogglePin={() => setPinned(p.entry.id, !p.entry.pinned)}
                   onToggleCollapsed={() =>
                     setPrefs((pr) => ({
                       ...pr,
@@ -258,7 +261,7 @@ export function App() {
 
         {route.view === 'project' &&
           (current ? (
-            <ProjectDetail project={current} demo={settings.demo} onBack={() => go('/')} onToggle={(s, d) => toggleStep(current.entry.id, s, d)} onAddNote={(n) => addNote(current.entry.id, n)} onSetColor={(c) => setColor(current.entry.id, c)} onRename={(n) => rename(current.entry.id, n)} onEditNote={(i, t) => editNote(current.entry.id, i, t)} onDeleteNote={(i) => deleteNote(current.entry.id, i)}
+            <ProjectDetail project={current} demo={settings.demo} onBack={() => go('/')} onToggle={(s, d) => toggleStep(current.entry.id, s, d)} onAddNote={(n) => addNote(current.entry.id, n)} onSetColor={(c) => setColor(current.entry.id, c)} onRename={(n) => rename(current.entry.id, n)} onEditNote={(i, t) => editNote(current.entry.id, i, t)} onDeleteNote={(i) => deleteNote(current.entry.id, i)} onSetMeta={(c) => setPhaseOrPriority(current.entry.id, c)} onSetPinned={(v) => setPinned(current.entry.id, v)}
               loadMedia={(path) => loadMedia(settings.token, current.entry.repo, path, current.entry.branch, projectPath(current.entry))}
             />
           ) : (

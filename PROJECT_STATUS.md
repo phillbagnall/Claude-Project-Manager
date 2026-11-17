@@ -2,7 +2,7 @@
 name: Claude Project Manager
 phase: Testing
 priority: high
-updated: 2026-11-10
+updated: 2026-11-17
 blocked: false
 links: [https://github.com/phillbagnall/Claude-Project-Manager]
 ---
@@ -157,6 +157,12 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - 2026-11-10: A promoted idea's kick-off prompt, ready to copy into Claude Code (demo data)
   - Build: Ideas tab (see Log)
   - ![Kick-off prompt on a promoted idea](docs/visuals/2026-11-10-kickoff-prompt.jpg)
+- 2026-11-17: Collapsed tiles, all one height, with full colour rings and Portfolio Site pinned first (demo data)
+  - Build: colour rings, pins, phase/priority (see Log)
+  - ![Collapsed tiles with colour rings and a pinned project](docs/visuals/2026-11-17-tiles-pinned.jpg)
+- 2026-11-17: Phase and priority badges you can tap to change, and the Pin toggle (demo data)
+  - Build: colour rings, pins, phase/priority (see Log)
+  - ![Phase and priority pickers on a project page](docs/visuals/2026-11-17-phase-priority.png)
 
 ## Decisions
 - 2026-11-10: Ideas live in `ideas.md` in the private data repo; promoting creates a data-repo project first, and a Claude Code session moves it into its own repo (the dashboard's token can't create repos)
@@ -165,6 +171,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - 2026-11-07: Vite + React + TS static site, no backend
 
 ## Log
+- 2026-11-17: Tile colour now rings the whole tile; collapsed tiles are all the same height; phase and priority can be changed from a project's page; projects can be pinned to the top (📌, saved in projects.json)
 - 2026-11-12: Dashboard now notices new deploys (version.json): shows "Update now", and ↻ loads the new version. Fixes tabs left open on a phone running old code (e.g. Visuals showing as raw text)
 - 2026-11-10: Ideas tab (title + notes, saved as ideas.md in the data repo) with Promote to project, which creates a Planning project and a kick-off prompt for Claude Code
 - 2026-11-09: Did the 2026-11-09 to-do: collapsible project sections (Collapse all / Expand all), gallery navigation in Visuals (arrow keys, swipe, on-screen arrows), full-width layout on desktop, and deleting your own notes

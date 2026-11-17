@@ -12,6 +12,7 @@ import { VisualsPanel, type MediaLoader } from './Visuals';
 import { NoteList } from './NoteList';
 import { StepItem } from './StepItem';
 import { Panel, useCollapsedSections } from './Panel';
+import { MetaPickers, PinButton } from './MetaPickers';
 
 const SPECIAL = new Set(['summary', 'overview', 'visuals']);
 
@@ -24,6 +25,8 @@ export function ProjectDetail({
   onRename,
   onEditNote,
   onDeleteNote,
+  onSetMeta,
+  onSetPinned,
   loadMedia,
   demo,
 }: {
@@ -35,6 +38,8 @@ export function ProjectDetail({
   onRename: (name: string) => Promise<void>;
   onEditNote: (index: number, text: string) => Promise<void>;
   onDeleteNote: (index: number) => Promise<void>;
+  onSetMeta: (change: { phase?: string; priority?: string }) => Promise<void>;
+  onSetPinned: (pinned: boolean) => Promise<void>;
   loadMedia?: MediaLoader;
   demo: boolean;
 }) {
@@ -90,10 +95,20 @@ export function ProjectDetail({
       <header className="detail-head" style={entry.color ? { borderLeftColor: `var(--c-${entry.color})` } : undefined} data-colored={entry.color ? '' : undefined}>
         <TitleEditor name={displayName(project)} onRename={status ? onRename : undefined} />
         <div className="meta-row">
-          <PhaseBadge phase={status?.meta.phase as string} />
-          <PriorityDot priority={status?.meta.priority as string} />
+          {status ? (
+            <MetaPickers phase={status.meta.phase as string} priority={status.meta.priority as string} onChange={onSetMeta} />
+          ) : (
+            <>
+              <PhaseBadge phase={undefined} />
+              <PriorityDot priority={undefined} />
+            </>
+          )}
           {status && <Blocked meta={status.meta} />}
           {status && <Updated meta={status.meta} />}
+          <span className="pin-detail">
+            <PinButton pinned={!!entry.pinned} onToggle={() => onSetPinned(!entry.pinned)} label={displayName(project)} />
+            <span className="muted small">{entry.pinned ? 'Pinned' : 'Pin'}</span>
+          </span>
         </div>
         <div className="links">
           {!demo && <a href={fileUrl} target="_blank" rel="noreferrer">{entry.repo}/{projectPath(entry)}</a>}

@@ -1,4 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { setPhasePriority } from './status';
+describe('setPhasePriority', () => {
+  const md = '---\nname: X\nphase: Building\npriority: medium\nupdated: 2026-11-01\n---\n## Summary\nhi\n';
+  it('changes phase and priority, bumps updated, and leaves the rest alone', () => {
+    const out = setPhasePriority(md, { phase: 'Testing', priority: 'high' }, '2026-11-17');
+    expect(out).toBe('---\nname: X\nphase: Testing\npriority: high\nupdated: 2026-11-17\n---\n## Summary\nhi\n');
+    expect(parseStatus(out).meta).toMatchObject({ phase: 'Testing', priority: 'high', updated: '2026-11-17' });
+  });
+  it('adds missing fields inside the frontmatter, and does nothing for no change', () => {
+    const out = setPhasePriority('---\nname: X\n---\nbody', { priority: 'low' }, '2026-11-17');
+    expect(out).toBe('---\nname: X\npriority: low\nupdated: 2026-11-17\n---\nbody');
+    expect(setPhasePriority(md, {})).toBe(md);
+  });
+});
 import { addNote, daysSince, deleteNote, noteEditText, noteHeadLine, parseNoteHead, parseStatus, replaceNote, setName, setStep, today } from './status';
 
 const SAMPLE = `---

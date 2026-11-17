@@ -324,22 +324,41 @@ export function today(now = new Date()): string {
 
 /** YAML-safe scalar for a single-line name: plain when unambiguous, otherwise JSON-quoted. */
 function yamlScalar(v: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v; // dates stay bare, like the rest of the file
   const plain = /^[A-Za-z0-9(][^:#\n]*$/.test(v) && !/\s$/.test(v) && !/^(true|false|null|yes|no|on|off|~|[-+]?\d[\d.,eE+-]*)$/i.test(v);
   return plain ? v : JSON.stringify(v);
 }
 
-/** Set the frontmatter `name:` (adding frontmatter if the file has none). Other lines are untouched. */
-export function setName(md: string, name: string): string {
-  const clean = name.replace(/\s+/g, ' ').trim();
+/**
+ * Set one top-level frontmatter field to a single-line value (adding frontmatter if
+ * the file has none, or the field after the existing ones). Other lines are untouched.
+ */
+export function setMeta(md: string, key: string, value: string): string {
+  const clean = value.replace(/\s+/g, ' ').trim();
   if (!clean) return md;
   const eol = md.includes('\r\n') ? '\r\n' : '\n';
   const lines = md.split(/\r?\n/);
-  const line = `name: ${yamlScalar(clean)}`;
+  const line = `${key}: ${yamlScalar(clean)}`;
   const { yaml, bodyStart } = splitFrontmatter(md);
   if (yaml === null) return ['---', line, '---', ...lines].join(eol);
   const end = bodyStart - 1; // index of the closing ---
-  const idx = lines.findIndex((l, i) => i > 0 && i < end && /^name\s*:/.test(l));
+  const re = new RegExp(`^${key}\\s*:`);
+  const idx = lines.findIndex((l, i) => i > 0 && i < end && re.test(l));
   if (idx !== -1) lines[idx] = line;
-  else lines.splice(1, 0, line);
+  else if (key === 'name') lines.splice(1, 0, line);
+  else lines.splice(end, 0, line);
   return lines.join(eol);
+}
+
+/** Set the frontmatter `name:`. */
+export function setName(md: string, name: string): string {
+  return setMeta(md, 'name', name);
+}
+
+/** Set phase and/or priority from the dashboard, and mark the file as updated today. */
+export function setPhasePriority(md: string, change: { phase?: string; priority?: string }, date = today()): string {
+  let out = md;
+  if (change.phase) out = setMeta(out, 'phase', change.phase);
+  if (change.priority) out = setMeta(out, 'priority', change.priority);
+  return out === md ? md : setMeta(out, 'updated', date);
 }

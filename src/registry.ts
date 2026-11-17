@@ -13,6 +13,14 @@ export interface RegistryEntry {
   name?: string;
   /** Tile colour, set from the project page. */
   color?: ColorName;
+  /** Pinned to the top of the dashboard. */
+  pinned?: boolean;
+}
+
+/** Dashboard-only settings kept on a projects.json entry (null removes one). */
+export interface EntryPatch {
+  color?: ColorName | null;
+  pinned?: boolean | null;
 }
 
 export const projectPath = (e: { path?: string }) => e.path ?? 'PROJECT_STATUS.md';
@@ -45,7 +53,7 @@ export function parseRegistry(text: string): RegistryEntry[] {
     const id = ids[i];
     if (!id) return;
     const r = e as RegistryEntry;
-    out.push({ ...r, id, color: isColor(r.color) ? r.color : undefined });
+    out.push({ ...r, id, color: isColor(r.color) ? r.color : undefined, pinned: r.pinned === true || undefined });
   });
   return out;
 }
@@ -64,12 +72,24 @@ export function withEntry(text: string, entry: Omit<RegistryEntry, 'color'>): st
  * keeping every other entry and the file's shape. Throws if the entry is missing.
  */
 export function withColor(text: string, id: string, color: ColorName | null): string {
+  return withFields(text, id, { color });
+}
+
+/**
+ * Return projects.json text with one entry's dashboard settings changed (colour,
+ * pinned), keeping every other entry and the file's shape. Falsy/null values remove
+ * the field. Throws if the entry is missing.
+ */
+export function withFields(text: string, id: string, patch: EntryPatch): string {
   const { json, list } = rawList(text);
   const idx = idsFor(list).indexOf(id);
   if (idx === -1) throw new Error(`"${id}" isn't in projects.json any more.`);
   const entry = { ...(list[idx] as Record<string, unknown>) };
-  if (color) entry.color = color;
-  else delete entry.color;
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    if (v) entry[k] = v;
+    else delete entry[k];
+  }
   const newList = list.map((e, i) => (i === idx ? entry : e));
   const out = Array.isArray(json) ? newList : { ...(json as object), projects: newList };
   return JSON.stringify(out, null, 2) + '\n';
