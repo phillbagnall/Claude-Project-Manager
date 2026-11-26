@@ -325,6 +325,10 @@ button.collapse-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .progress-spacer { height: 18px; }
 .card.collapsed .progress { min-height: 18px; }
 
+/* Display size */
+.scale-picker { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 400; }
+.scale-picker .chip[aria-checked="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+
 /* Pin */
 button.pin-btn { width: 32px; height: 32px; min-height: 0; border: 0; background: none; color: var(--muted); opacity: 0.55; }
 button.pin-btn:hover { opacity: 1; color: var(--text); }

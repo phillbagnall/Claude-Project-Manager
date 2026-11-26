@@ -2,6 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './styles.css';
+import { applyScale, loadScale } from './scale';
+
+// Before the first render, so there's no jump in size.
+applyScale(loadScale());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

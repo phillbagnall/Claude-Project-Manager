@@ -1,8 +1,36 @@
 import { useState } from 'react';
 import type { Settings } from '../data';
+import { SCALES, loadScale, saveScale } from '../scale';
 
 const TOKEN_URL =
   'https://github.com/settings/personal-access-tokens/new?name=Project%20Manager%20dashboard&description=Read%2Fwrite%20PROJECT_STATUS.md%20files&contents=write';
+
+/** Display size buttons; applies straight away and is remembered on this device only. */
+function ScalePicker() {
+  const [scale, setScale] = useState(loadScale);
+  return (
+    <div className="field">
+      <span>Display size <small>(this device only)</small></span>
+      <div className="scale-picker" role="radiogroup" aria-label="Display size">
+        {SCALES.map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="radio"
+            aria-checked={scale === s}
+            className="chip"
+            onClick={() => {
+              saveScale(s);
+              setScale(s);
+            }}
+          >
+            {Math.round(s * 100)}%
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function Setup({
   settings,
@@ -30,6 +58,7 @@ export function Setup({
       }}
     >
       <h2>{onCancel ? 'Settings' : 'Connect your projects'}</h2>
+      {onCancel && <ScalePicker />}
       {authError && <p className="error">GitHub rejected the token — it may have expired. Paste a new one.</p>}
       {!onCancel && (
         <p className="muted">

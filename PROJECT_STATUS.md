@@ -2,7 +2,7 @@
 name: Claude Project Manager
 phase: Testing
 priority: high
-updated: 2026-11-17
+updated: 2026-11-26
 blocked: false
 links: [https://github.com/phillbagnall/Claude-Project-Manager]
 ---
@@ -171,6 +171,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - 2026-11-07: Vite + React + TS static site, no backend
 
 ## Log
+- 2026-11-26: Display size option in ⚙ Settings (75–125%), remembered per device
 - 2026-11-17: Tile colour now rings the whole tile; collapsed tiles are all the same height; phase and priority can be changed from a project's page; projects can be pinned to the top (📌, saved in projects.json)
 - 2026-11-12: Dashboard now notices new deploys (version.json): shows "Update now", and ↻ loads the new version. Fixes tabs left open on a phone running old code (e.g. Visuals showing as raw text)
 - 2026-11-10: Ideas tab (title + notes, saved as ideas.md in the data repo) with Promote to project, which creates a Planning project and a kick-off prompt for Claude Code
