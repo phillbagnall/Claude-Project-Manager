@@ -163,6 +163,12 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - 2026-11-17: Phase and priority badges you can tap to change, and the Pin toggle (demo data)
   - Build: colour rings, pins, phase/priority (see Log)
   - ![Phase and priority pickers on a project page](docs/visuals/2026-11-17-phase-priority.png)
+- 2026-11-26: View: By group, with the Home group folded (demo data, 75% size)
+  - Build: groups and display size (see Log)
+  - ![Dashboard grouped by group](docs/visuals/2026-11-26-groups-view.jpg)
+- 2026-11-26: A project page showing its group, with Change and Remove (demo data)
+  - Build: groups and display size (see Log)
+  - ![Group on a project page](docs/visuals/2026-11-26-group-picker.png)
 
 ## Decisions
 - 2026-11-10: Ideas live in `ideas.md` in the private data repo; promoting creates a data-repo project first, and a Claude Code session moves it into its own repo (the dashboard's token can't create repos)
@@ -171,6 +177,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - 2026-11-07: Vite + React + TS static site, no backend
 
 ## Log
+- 2026-11-26: Groups: Add to group on a project's page (saved in projects.json), View: By group on the dashboard with foldable groups. Display size now goes down to 50% and defaults to 75% on every device
 - 2026-11-26: Display size option in ⚙ Settings (75–125%), remembered per device
 - 2026-11-17: Tile colour now rings the whole tile; collapsed tiles are all the same height; phase and priority can be changed from a project's page; projects can be pinned to the top (📌, saved in projects.json)
 - 2026-11-12: Dashboard now notices new deploys (version.json): shows "Update now", and ↻ loads the new version. Fixes tabs left open on a phone running old code (e.g. Visuals showing as raw text)

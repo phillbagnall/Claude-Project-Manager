@@ -34,10 +34,15 @@ interface ViewPrefs {
   hideInactive: boolean;
   /** Ids of project cards collapsed on the overview (per device). */
   collapsed: string[];
+  /** Plain grid, or one section per group. */
+  view: View;
+  /** Groups folded in the grouped view ('' = "Not in a group"). */
+  collapsedGroups: string[];
 }
+type View = 'grid' | 'groups';
 const PREFS_KEY = 'cpm.prefs.v1';
 function loadPrefs(): ViewPrefs {
-  const d: ViewPrefs = { sort: 'priority', phase: 'All', hideInactive: true, collapsed: [] };
+  const d: ViewPrefs = { sort: 'priority', phase: 'All', hideInactive: true, collapsed: [], view: 'grid', collapsedGroups: [] };
   try {
     return { ...d, ...JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') };
   } catch {
@@ -64,7 +69,7 @@ export function App() {
   const [route, setRoute] = useState<Route>(parseHash);
   const [showSettings, setShowSettings] = useState(false);
   const [prefs, setPrefs] = useState<ViewPrefs>(loadPrefs);
-  const { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote, createProject, setPinned, setPhaseOrPriority } = useProjects(settings);
+  const { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote, createProject, setPinned, setPhaseOrPriority, setGroup } = useProjects(settings);
   const ideas = useIdeas(settings);
   const appUpdate = useUpdateCheck();
 
@@ -199,6 +204,13 @@ export function App() {
                   Hide shipped &amp; paused
                 </label>
                 <label className="select">
+                  View
+                  <select value={prefs.view} onChange={(e) => setPrefs({ ...prefs, view: e.target.value as View })}>
+                    <option value="grid">All projects</option>
+                    <option value="groups">By group</option>
+                  </select>
+                </label>
+                <label className="select">
                   Sort
                   <select value={prefs.sort} onChange={(e) => setPrefs({ ...prefs, sort: e.target.value as Sort })}>
                     <option value="priority">Priority</option>
@@ -213,24 +225,64 @@ export function App() {
                 {projects.length === 0 ? <>No projects yet. Add entries to <code>projects.json</code> in your data repo.</> : 'No projects match this filter.'}
               </p>
             )}
-            <div className="grid">
-              {visible.map((p) => (
-                <ProjectCard
-                  key={p.entry.id}
-                  project={p}
-                  onOpen={() => go(`/p/${encodeURIComponent(p.entry.id)}`)}
-                  onToggle={(s, d) => toggleStep(p.entry.id, s, d)}
-                  collapsed={prefs.collapsed.includes(p.entry.id)}
-                  onTogglePin={() => setPinned(p.entry.id, !p.entry.pinned)}
-                  onToggleCollapsed={() =>
-                    setPrefs((pr) => ({
-                      ...pr,
-                      collapsed: pr.collapsed.includes(p.entry.id) ? pr.collapsed.filter((id) => id !== p.entry.id) : [...pr.collapsed, p.entry.id],
-                    }))
-                  }
-                />
-              ))}
-            </div>
+            {(() => {
+              const grid = (list: Project[]) => (
+                <div className="grid">
+                  {list.map((p) => (
+                    <ProjectCard
+                      key={p.entry.id}
+                      project={p}
+                      onOpen={() => go(`/p/${encodeURIComponent(p.entry.id)}`)}
+                      onToggle={(s, d) => toggleStep(p.entry.id, s, d)}
+                      collapsed={prefs.collapsed.includes(p.entry.id)}
+                      onTogglePin={() => setPinned(p.entry.id, !p.entry.pinned)}
+                      onToggleCollapsed={() =>
+                        setPrefs((pr) => ({
+                          ...pr,
+                          collapsed: pr.collapsed.includes(p.entry.id) ? pr.collapsed.filter((id) => id !== p.entry.id) : [...pr.collapsed, p.entry.id],
+                        }))
+                      }
+                    />
+                  ))}
+                </div>
+              );
+              if (prefs.view !== 'groups') return grid(visible);
+              // Grouped view: one foldable section per group (A–Z), ungrouped projects last.
+              const names = [...new Set(visible.map((p) => p.entry.group).filter((g): g is string => !!g))].sort((a, b) => a.localeCompare(b));
+              const sections = [
+                ...names.map((g) => ({ key: g, label: g, list: visible.filter((p) => p.entry.group === g) })),
+                { key: '', label: 'Not in a group', list: visible.filter((p) => !p.entry.group) },
+              ].filter((s) => s.list.length > 0);
+              return (
+                <div className="groups">
+                  {sections.map((s) => {
+                    const folded = prefs.collapsedGroups.includes(s.key);
+                    return (
+                      <section key={s.key} className={`group${folded ? ' folded' : ''}${s.key ? '' : ' ungrouped'}`}>
+                        <h2>
+                          <button
+                            type="button"
+                            className="group-toggle"
+                            aria-expanded={!folded}
+                            onClick={() =>
+                              setPrefs((pr) => ({
+                                ...pr,
+                                collapsedGroups: pr.collapsedGroups.includes(s.key) ? pr.collapsedGroups.filter((k) => k !== s.key) : [...pr.collapsedGroups, s.key],
+                              }))
+                            }
+                          >
+                            <svg className="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+                            {s.label}
+                            <span className="count">{s.list.length}</span>
+                          </button>
+                        </h2>
+                        {!folded && grid(s.list)}
+                      </section>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </>
         )}
 
@@ -261,7 +313,7 @@ export function App() {
 
         {route.view === 'project' &&
           (current ? (
-            <ProjectDetail project={current} demo={settings.demo} onBack={() => go('/')} onToggle={(s, d) => toggleStep(current.entry.id, s, d)} onAddNote={(n) => addNote(current.entry.id, n)} onSetColor={(c) => setColor(current.entry.id, c)} onRename={(n) => rename(current.entry.id, n)} onEditNote={(i, t) => editNote(current.entry.id, i, t)} onDeleteNote={(i) => deleteNote(current.entry.id, i)} onSetMeta={(c) => setPhaseOrPriority(current.entry.id, c)} onSetPinned={(v) => setPinned(current.entry.id, v)}
+            <ProjectDetail project={current} demo={settings.demo} onBack={() => go('/')} onToggle={(s, d) => toggleStep(current.entry.id, s, d)} onAddNote={(n) => addNote(current.entry.id, n)} onSetColor={(c) => setColor(current.entry.id, c)} onRename={(n) => rename(current.entry.id, n)} onEditNote={(i, t) => editNote(current.entry.id, i, t)} onDeleteNote={(i) => deleteNote(current.entry.id, i)} onSetMeta={(c) => setPhaseOrPriority(current.entry.id, c)} onSetPinned={(v) => setPinned(current.entry.id, v)} onSetGroup={(g) => setGroup(current.entry.id, g)} groups={[...new Set(projects.map((p) => p.entry.group).filter((g): g is string => !!g))].sort((a, b) => a.localeCompare(b))}
               loadMedia={(path) => loadMedia(settings.token, current.entry.repo, path, current.entry.branch, projectPath(current.entry))}
             />
           ) : (

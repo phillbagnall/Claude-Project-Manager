@@ -24,7 +24,7 @@ All of these steps work in the GitHub website on mobile.
        { "id": "garden", "repo": "phillbagnall/project-tracker-data", "path": "projects/garden.md" }
    ] }
    ```
-   Each entry needs `repo`. The optional fields are `path` (default `PROJECT_STATUS.md`), `branch` (default: the repo's default branch), `id` and `name`, `color` (one of red, orange, amber, green, teal, blue, purple, pink) and `pinned` (`true` keeps it at the top of the dashboard). You normally set `color` and `pinned` from the dashboard (the colour swatches and 📌 on a project's page, or 📌 on its tile) rather than by hand. Projects with no repo of their own, such as Cowork work, live as `projects/<slug>.md` in this data repo.
+   Each entry needs `repo`. The optional fields are `path` (default `PROJECT_STATUS.md`), `branch` (default: the repo's default branch), `id` and `name`, `color` (one of red, orange, amber, green, teal, blue, purple, pink) `pinned` (`true` keeps it at the top of the dashboard) and `group` (a group name, used by the dashboard's **View: By group**). You normally set these from the dashboard (the colour swatches, 📌 and **Add to group** on a project's page, or 📌 on its tile) rather than by hand. Projects with no repo of their own, such as Cowork work, live as `projects/<slug>.md` in this data repo.
 3. **Create a token.** Use a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new):
    - Repository access: **All repositories** (simplest; new projects then appear with no token change) or **Only select repositories** (the data repo plus each project repo; tighter, but you must add each new repo to the token).
    - Permissions: **Contents → Read and write**. Nothing else is needed.

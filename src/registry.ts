@@ -15,13 +15,19 @@ export interface RegistryEntry {
   color?: ColorName;
   /** Pinned to the top of the dashboard. */
   pinned?: boolean;
+  /** Group name, for the dashboard's grouped view. */
+  group?: string;
 }
 
 /** Dashboard-only settings kept on a projects.json entry (null removes one). */
 export interface EntryPatch {
   color?: ColorName | null;
   pinned?: boolean | null;
+  group?: string | null;
 }
+
+/** Tidy a group name: one line, trimmed, at most 40 characters. */
+export const cleanGroup = (g: unknown) => (typeof g === 'string' ? g.replace(/\s+/g, ' ').trim().slice(0, 40) : '');
 
 export const projectPath = (e: { path?: string }) => e.path ?? 'PROJECT_STATUS.md';
 
@@ -53,7 +59,7 @@ export function parseRegistry(text: string): RegistryEntry[] {
     const id = ids[i];
     if (!id) return;
     const r = e as RegistryEntry;
-    out.push({ ...r, id, color: isColor(r.color) ? r.color : undefined, pinned: r.pinned === true || undefined });
+    out.push({ ...r, id, color: isColor(r.color) ? r.color : undefined, pinned: r.pinned === true || undefined, group: cleanGroup(r.group) || undefined });
   });
   return out;
 }

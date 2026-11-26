@@ -13,6 +13,7 @@ import { NoteList } from './NoteList';
 import { StepItem } from './StepItem';
 import { Panel, useCollapsedSections } from './Panel';
 import { MetaPickers, PinButton } from './MetaPickers';
+import { GroupPicker } from './GroupPicker';
 
 const SPECIAL = new Set(['summary', 'overview', 'visuals']);
 
@@ -27,6 +28,8 @@ export function ProjectDetail({
   onDeleteNote,
   onSetMeta,
   onSetPinned,
+  onSetGroup,
+  groups,
   loadMedia,
   demo,
 }: {
@@ -40,6 +43,9 @@ export function ProjectDetail({
   onDeleteNote: (index: number) => Promise<void>;
   onSetMeta: (change: { phase?: string; priority?: string }) => Promise<void>;
   onSetPinned: (pinned: boolean) => Promise<void>;
+  onSetGroup: (group: string | null) => Promise<void>;
+  /** Every group in use, for the picker. */
+  groups: string[];
   loadMedia?: MediaLoader;
   demo: boolean;
 }) {
@@ -117,6 +123,7 @@ export function ProjectDetail({
           ))}
         </div>
         <ColorPicker value={entry.color} onChange={onSetColor} />
+        <GroupPicker group={entry.group} groups={groups} onChange={onSetGroup} />
       </header>
 
       {!status && <p className={project.loading ? 'muted' : 'error'}>{project.loading ? 'Loading…' : project.error}</p>}

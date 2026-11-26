@@ -325,6 +325,24 @@ button.collapse-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .progress-spacer { height: 18px; }
 .card.collapsed .progress { min-height: 18px; }
 
+/* Groups */
+.groups { display: grid; gap: 18px; }
+.group h2 { margin: 0 0 10px; }
+.group.folded h2 { margin-bottom: 0; }
+button.group-toggle {
+  display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 8px 4px 2px; margin-left: -2px;
+  min-height: 36px; font-size: 17px; font-weight: 700; color: var(--text); text-align: left;
+}
+button.group-toggle:hover { background: var(--surface-2); }
+.group-toggle .chev { margin-top: 0; transform: rotate(90deg); }
+.group-toggle[aria-expanded="false"] .chev { transform: none; }
+.group.ungrouped button.group-toggle { color: var(--muted); }
+.group-picker { margin-top: 2px; }
+.group-row { align-items: center; gap: 8px 12px; }
+.group-tag { font-weight: 600; font-size: 14px; padding: 0.15em 0.7em; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); }
+.group-edit { display: grid; gap: 8px; }
+.group-edit input { flex: 1 1 180px; min-width: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: inherit; padding: 0.5em 0.7em; min-height: 40px; }
+
 /* Display size */
 .scale-picker { display: flex; flex-wrap: wrap; gap: 6px; font-weight: 400; }
 .scale-picker .chip[aria-checked="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }

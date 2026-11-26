@@ -37,6 +37,13 @@ describe('registry colours', () => {
     expect(JSON.parse(withFields(pinned, 'a', { pinned: false })).projects[0]).toEqual({ id: 'a', repo: 'me/a', color: 'teal' });
   });
 
+  it('sets, tidies and clears a group', () => {
+    const grouped = withFields(REG, 'a', { group: 'Work' });
+    expect(JSON.parse(grouped).projects[0]).toEqual({ id: 'a', repo: 'me/a', group: 'Work' });
+    expect(parseRegistry('[{"id":"a","repo":"me/a","group":"  Side   projects "},{"id":"b","repo":"me/b","group":5}]').map((e) => e.group)).toEqual(['Side projects', undefined]);
+    expect(JSON.parse(withFields(grouped, 'a', { group: null })).projects[0]).toEqual({ id: 'a', repo: 'me/a' });
+  });
+
   it('throws when the entry is gone', () => {
     expect(() => withColor(REG, 'zzz', 'red')).toThrow(/isn't in projects.json/);
   });

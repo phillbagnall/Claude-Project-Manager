@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEMO_FILES, DEMO_REGISTRY } from './demo';
 import type { ColorName } from './colors';
 import { GitHubError, getFile, putFile } from './github';
-import { parseRegistry, projectPath, withEntry, withFields, type EntryPatch, type RegistryEntry } from './registry';
+import { cleanGroup, parseRegistry, projectPath, withEntry, withFields, type EntryPatch, type RegistryEntry } from './registry';
 export { projectPath, type RegistryEntry };
 import { addNote as addNoteToText, deleteNote, noteHeadLine, parseNoteHead, parseStatus, replaceNote, setName, setPhasePriority, setStep, today, type ParsedStatus, type Step } from './status';
 
@@ -252,6 +252,7 @@ export function useProjects(settings: Settings) {
       const local: Partial<RegistryEntry> = {};
       if (patch.color !== undefined) local.color = patch.color ?? undefined;
       if (patch.pinned !== undefined) local.pinned = patch.pinned || undefined;
+      if (patch.group !== undefined) local.group = patch.group || undefined;
       const apply = (e: Partial<RegistryEntry>) =>
         setProjects((ps) => ps.map((x) => (x.entry.id === id ? { ...x, entry: { ...x.entry, ...e } } : x)));
       apply(local);
@@ -270,7 +271,7 @@ export function useProjects(settings: Settings) {
         }
       } catch (e) {
         if (e instanceof GitHubError && e.isAuth) setAuthError(true);
-        apply({ color: before.color, pinned: before.pinned });
+        apply({ color: before.color, pinned: before.pinned, group: before.group });
         throw new Error(`Couldn't save the ${what}: ${errMsg(e)}`);
       }
     },
@@ -285,6 +286,14 @@ export function useProjects(settings: Settings) {
 
   const setPinned = useCallback(
     (id: string, pinned: boolean) => setEntry(id, { pinned }, `dashboard: ${pinned ? 'pin' : 'unpin'} ${id}`, 'pin'),
+    [setEntry],
+  );
+
+  const setGroup = useCallback(
+    (id: string, group: string | null) => {
+      const g = cleanGroup(group) || null;
+      return setEntry(id, { group: g }, g ? `dashboard: add ${id} to group "${g}"` : `dashboard: remove ${id} from its group`, 'group');
+    },
     [setEntry],
   );
 
@@ -391,5 +400,5 @@ export function useProjects(settings: Settings) {
     [settings],
   );
 
-  return { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote: removeNote, createProject, setPinned, setPhaseOrPriority };
+  return { projects, registryError, authError, refreshing, refresh, toggleStep, addNote, setColor, rename, editNote, deleteNote: removeNote, createProject, setPinned, setPhaseOrPriority, setGroup };
 }
