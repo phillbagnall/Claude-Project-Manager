@@ -7,7 +7,7 @@ blocked: false
 links: [https://github.com/phillbagnall/Claude-Project-Manager]
 ---
 ## Summary
-Dashboard that shows every Claude project's summary, phase and next steps from `PROJECT_STATUS.md` files, with checkboxes that sync back to GitHub. It's live on GitHub Pages and tracking piano-trainer, VideoTagger and Financial-Dashboard. Desktop setup is done on the new PC, including a local clone of the data repo for Cowork; the only open item is an optional custom domain.
+Dashboard that shows every Claude project's summary, phase and next steps from `PROJECT_STATUS.md` files, with checkboxes that sync back to GitHub. It's live on GitHub Pages and tracking 32 projects in groups. Desktop setup is done on the new PC, including a local clone of the data repo for Cowork; the only open item is an optional custom domain.
 
 ## Next steps
 - [x] Merge `claude/project-manager-dashboard-k76ee7` into `main`
@@ -27,7 +27,6 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - Data repo: `phillbagnall/project-tracker-data` (private), registry file `projects.json`
 - The token is stored only in each browser's localStorage, so each device must be connected separately
 - The token has access to **all repositories**, so new projects only need adding to projects.json (no token changes)
-
 - Local clone of the data repo for Cowork: `C:\Users\Phill\Projects\project-tracker-data` (its CLAUDE.md tells Cowork how to edit and push)
 
 ## Notes
@@ -75,7 +74,6 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
   ## Visuals
   ## Decisions
   ## Log
-- 2026-12-15: Moved to a new PC: refreshed the global CLAUDE.md, cloned project-tracker-data for Cowork and gave it a CLAUDE.md
   - YYYY-MM-DD: Added to the project dashboard
 
   6. CLAUDE.md: download https://raw.githubusercontent.com/phillbagnall/Claude-Project-Manager/main/templates/CLAUDE.md.snippet and append it to CLAUDE.md in the repo root (create the file if it doesn't exist; keep anything already there). Commit both files and push.
@@ -180,6 +178,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - 2026-11-07: Vite + React + TS static site, no backend
 
 ## Log
+- 2026-12-15: Moved to a new PC: refreshed the global CLAUDE.md, cloned project-tracker-data for Cowork and gave it a CLAUDE.md
 - 2026-11-26: Groups: Add to group on a project's page (saved in projects.json), View: By group on the dashboard with foldable groups. Display size now goes down to 50% and defaults to 75% on every device
 - 2026-11-26: Display size option in ⚙ Settings (75–125%), remembered per device
 - 2026-11-17: Tile colour now rings the whole tile; collapsed tiles are all the same height; phase and priority can be changed from a project's page; projects can be pinned to the top (📌, saved in projects.json)
