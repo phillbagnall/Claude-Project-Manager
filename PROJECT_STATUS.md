@@ -2,12 +2,12 @@
 name: Claude Project Manager
 phase: Testing
 priority: high
-updated: 2026-11-26
+updated: 2026-12-15
 blocked: false
 links: [https://github.com/phillbagnall/Claude-Project-Manager]
 ---
 ## Summary
-Dashboard that shows every Claude project's summary, phase and next steps from `PROJECT_STATUS.md` files, with checkboxes that sync back to GitHub. It's live on GitHub Pages and tracking piano-trainer, VideoTagger and Financial-Dashboard. What's left is desktop setup (global CLAUDE.md, Cowork).
+Dashboard that shows every Claude project's summary, phase and next steps from `PROJECT_STATUS.md` files, with checkboxes that sync back to GitHub. It's live on GitHub Pages and tracking piano-trainer, VideoTagger and Financial-Dashboard. Desktop setup is done on the new PC, including a local clone of the data repo for Cowork; the only open item is an optional custom domain.
 
 ## Next steps
 - [x] Merge `claude/project-manager-dashboard-k76ee7` into `main`
@@ -17,7 +17,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - [x] Add piano-trainer, VideoTagger and Financial-Dashboard to the token's repository access
 - [x] Paste the "Global instruction for Claude Code on your PC" note into `~/.claude/CLAUDE.md` on the PC
 - [x] Add status files and the CLAUDE.md snippet to piano-trainer, VideoTagger and Financial-Dashboard
-- [ ] Set up Cowork with a local clone of `project-tracker-data`
+- [x] Set up Cowork with a local clone of `project-tracker-data`
 - [ ] Optional: point custom domain at GitHub Pages
 - [x] Build dashboard (overview, open actions, project detail, tick write-back)
 - [x] Pages deploy workflow, templates, README
@@ -27,6 +27,8 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - Data repo: `phillbagnall/project-tracker-data` (private), registry file `projects.json`
 - The token is stored only in each browser's localStorage, so each device must be connected separately
 - The token has access to **all repositories**, so new projects only need adding to projects.json (no token changes)
+
+- Local clone of the data repo for Cowork: `C:\Users\Phill\Projects\project-tracker-data` (its CLAUDE.md tells Cowork how to edit and push)
 
 ## Notes
 - 2026-11-07 (Claude): How to add another project to the dashboard
@@ -73,6 +75,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
   ## Visuals
   ## Decisions
   ## Log
+- 2026-12-15: Moved to a new PC: refreshed the global CLAUDE.md, cloned project-tracker-data for Cowork and gave it a CLAUDE.md
   - YYYY-MM-DD: Added to the project dashboard
 
   6. CLAUDE.md: download https://raw.githubusercontent.com/phillbagnall/Claude-Project-Manager/main/templates/CLAUDE.md.snippet and append it to CLAUDE.md in the repo root (create the file if it doesn't exist; keep anything already there). Commit both files and push.
