@@ -27,7 +27,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - Data repo: `phillbagnall/project-tracker-data` (private), registry file `projects.json`
 - The token is stored only in each browser's localStorage, so each device must be connected separately
 - The token has access to **all repositories**, so new projects only need adding to projects.json (no token changes)
-- Local clone of the data repo for Cowork: `C:\Users\Phill\Projects\project-tracker-data` (its CLAUDE.md tells Cowork how to edit and push)
+- Local clone of the data repo for Cowork: `C:\Users\Phill\Documents\Project Tracker Data` (its CLAUDE.md tells Cowork how to edit and push)
 
 ## Notes
 - 2026-11-07 (Claude): How to add another project to the dashboard
