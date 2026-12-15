@@ -7,7 +7,7 @@ blocked: false
 links: [https://github.com/phillbagnall/Claude-Project-Manager]
 ---
 ## Summary
-Dashboard that shows every Claude project's summary, phase and next steps from `PROJECT_STATUS.md` files, with checkboxes that sync back to GitHub. It's live on GitHub Pages and tracking 32 projects in groups. Desktop setup is done on the new PC, including a local clone of the data repo for Cowork; the only open item is an optional custom domain.
+Dashboard that shows every Claude project's summary, phase and next steps from `PROJECT_STATUS.md` files, with checkboxes that sync back to GitHub. It's live on GitHub Pages and tracking 32 projects in groups. Desktop setup is done on the new PC; the only open item is an optional custom domain.
 
 ## Next steps
 - [x] Merge `claude/project-manager-dashboard-k76ee7` into `main`
@@ -17,7 +17,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - [x] Add piano-trainer, VideoTagger and Financial-Dashboard to the token's repository access
 - [x] Paste the "Global instruction for Claude Code on your PC" note into `~/.claude/CLAUDE.md` on the PC
 - [x] Add status files and the CLAUDE.md snippet to piano-trainer, VideoTagger and Financial-Dashboard
-- [x] Set up Cowork with a local clone of `project-tracker-data`
+- [x] Clone `project-tracker-data` locally (Cowork isn't in the app, so it's not set up)
 - [ ] Optional: point custom domain at GitHub Pages
 - [x] Build dashboard (overview, open actions, project detail, tick write-back)
 - [x] Pages deploy workflow, templates, README
@@ -27,7 +27,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
 - Data repo: `phillbagnall/project-tracker-data` (private), registry file `projects.json`
 - The token is stored only in each browser's localStorage, so each device must be connected separately
 - The token has access to **all repositories**, so new projects only need adding to projects.json (no token changes)
-- Local clone of the data repo for Cowork: `C:\Users\Phill\Documents\Project Tracker Data` (its CLAUDE.md tells Cowork how to edit and push)
+- Local clone of the data repo: `C:\Users\Phill\Documents\Project Tracker Data` (its CLAUDE.md tells any Claude session how to edit and push)
 
 ## Notes
 - 2026-11-07 (Claude): How to add another project to the dashboard
@@ -172,6 +172,7 @@ Dashboard that shows every Claude project's summary, phase and next steps from `
   - ![Group on a project page](docs/visuals/2026-11-26-group-picker.png)
 
 ## Decisions
+- 2026-12-15: No Cowork for now (not available in the app); updates are made on the dashboard or by Claude Code
 - 2026-11-10: Ideas live in `ideas.md` in the private data repo; promoting creates a data-repo project first, and a Claude Code session moves it into its own repo (the dashboard's token can't create repos)
 - 2026-11-07: Public code + private data repos, so GitHub Pages hosting stays free
 - 2026-11-07: Status file lives in each project's own repo; updates are automatic via CLAUDE.md instruction
